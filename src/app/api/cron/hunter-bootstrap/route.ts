@@ -5,8 +5,11 @@
  */
 
 import { NextResponse } from 'next/server';
+import {
+  AI_AUTOMATION_DISABLED_RESPONSE,
+  isAiAutomationEnabled,
+} from '@/lib/ai/isAiAutomationEnabled';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { BOTTLENECK_CATEGORIES } from '@/lib/hunter/categories';
 
 function verifyCronSecret(request: Request): boolean {
   const authHeader = request.headers.get('authorization');
@@ -26,6 +29,11 @@ export async function GET(request: Request) {
   if (process.env.NODE_ENV === 'production' && !verifyCronSecret(request)) {
     console.error('[Bootstrap] Unauthorized request');
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  if (!isAiAutomationEnabled()) {
+    console.log('[Bootstrap] AI automation disabled; skipping bootstrap');
+    return NextResponse.json(AI_AUTOMATION_DISABLED_RESPONSE);
   }
 
   try {

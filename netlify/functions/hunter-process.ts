@@ -3,6 +3,20 @@ import type { Config } from "@netlify/functions";
 export default async (req: Request) => {
   console.log('[Scheduled] Hunter process worker starting...');
 
+  // Kill switch: scheduled AI automation defaults OFF
+  if (process.env.AI_AUTOMATION_ENABLED !== 'true') {
+    console.log('[Scheduled] AI automation disabled (AI_AUTOMATION_ENABLED != true); skipping process worker');
+    return new Response(
+      JSON.stringify({
+        skipped: true,
+        reason: 'ai_automation_disabled',
+        message: 'Scheduled AI automation is disabled. Set AI_AUTOMATION_ENABLED=true to re-enable.',
+        timestamp: new Date().toISOString(),
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
   try {
     const cronSecret = process.env.CRON_SECRET;
     if (!cronSecret) {

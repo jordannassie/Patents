@@ -6,6 +6,10 @@
  */
 
 import { NextResponse } from 'next/server';
+import {
+  AI_AUTOMATION_DISABLED_RESPONSE,
+  isAiAutomationEnabled,
+} from '@/lib/ai/isAiAutomationEnabled';
 
 export async function GET(request: Request) {
   try {
@@ -28,6 +32,11 @@ export async function GET(request: Request) {
         { error: 'Unauthorized' },
         { status: 401 }
       );
+    }
+
+    if (!isAiAutomationEnabled()) {
+      console.log('[Cron Process] AI automation disabled; skipping process worker');
+      return NextResponse.json(AI_AUTOMATION_DISABLED_RESPONSE);
     }
 
     console.log('[Cron Process] Processing pending hunter tasks');

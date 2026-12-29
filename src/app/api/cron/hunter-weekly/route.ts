@@ -6,6 +6,10 @@
  */
 
 import { NextResponse } from 'next/server';
+import {
+  AI_AUTOMATION_DISABLED_RESPONSE,
+  isAiAutomationEnabled,
+} from '@/lib/ai/isAiAutomationEnabled';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { BOTTLENECK_CATEGORIES } from '@/lib/hunter/categories';
 
@@ -30,6 +34,11 @@ export async function GET(request: Request) {
         { error: 'Unauthorized' },
         { status: 401 }
       );
+    }
+
+    if (!isAiAutomationEnabled()) {
+      console.log('[Cron Weekly] AI automation disabled; skipping weekly deep');
+      return NextResponse.json(AI_AUTOMATION_DISABLED_RESPONSE);
     }
 
     const supabase = getSupabaseAdmin();

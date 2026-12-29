@@ -14,7 +14,15 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 USPTO_API_KEY=your-uspto-key
 PATENTSVIEW_API_KEY=your-patentsview-key
 OPENAI_API_KEY=your-openai-key
+# Optional — defaults OFF. Set exactly "true" only to re-enable scheduled AI:
+# AI_AUTOMATION_ENABLED=true
 ```
+
+### AI automation kill switch
+
+Scheduled Hunter jobs (daily scout, weekly deep scan, and the every-10-minute process worker) only call AI when `AI_AUTOMATION_ENABLED` is exactly `true`. If the variable is unset, empty, or any other value, those jobs exit early without spending on AI. User-triggered analyze/plan/draft features are unaffected.
+
+To re-enable automation: set `AI_AUTOMATION_ENABLED=true` in Netlify env vars (`netlify env:set AI_AUTOMATION_ENABLED true`) and redeploy (or let the next deploy pick it up).
 
 ## Automated Hunter Engine
 
