@@ -6,6 +6,10 @@
  */
 
 import { NextResponse } from 'next/server';
+import {
+  AI_AUTOMATION_DISABLED_RESPONSE,
+  isAiAutomationEnabled,
+} from '@/lib/ai/isAiAutomationEnabled';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 
 const DAILY_CATEGORIES = [
@@ -37,6 +41,11 @@ export async function GET(request: Request) {
         { error: 'Unauthorized' },
         { status: 401 }
       );
+    }
+
+    if (!isAiAutomationEnabled()) {
+      console.log('[Cron Daily] AI automation disabled; skipping daily scout');
+      return NextResponse.json(AI_AUTOMATION_DISABLED_RESPONSE);
     }
 
     const supabase = getSupabaseAdmin();

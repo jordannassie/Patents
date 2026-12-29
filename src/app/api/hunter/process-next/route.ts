@@ -5,6 +5,10 @@
  */
 
 import { NextResponse } from 'next/server';
+import {
+  AI_AUTOMATION_DISABLED_RESPONSE,
+  isAiAutomationEnabled,
+} from '@/lib/ai/isAiAutomationEnabled';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { searchPatents } from '@/lib/patents/searchPatents';
 import { scorePreAiOpportunity, extractBottleneckReason } from '@/lib/hunter/scorePreAiOpportunity';
@@ -36,6 +40,13 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { maxTasks = 2, maxAiAnalyses = 4, source = 'manual' } = body;
+
+    // Cron-driven processing must respect the AI automation kill switch.
+    // Manual / user-triggered runs remain allowed.
+    if (source === 'cron' && !isAiAutomationEnabled()) {
+      console.log('[Process Next] AI automation disabled; skipping cron-sourced batch');
+      return NextResponse.json(AI_AUTOMATION_DISABLED_RESPONSE);
+    }
 
     // Create worker log entry
     const { data: workerLog, error: logError } = await supabase
